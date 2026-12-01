@@ -2,10 +2,15 @@ package de.soderer.yaml.data;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.Base64;
+import java.util.Date;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
+import de.soderer.json.utilities.DateUtilities;
 import de.soderer.json.utilities.NumberUtilities;
 
 /**
@@ -143,6 +148,30 @@ public class YamlScalar extends YamlNode {
 		} else if (value instanceof Boolean) {
 			type = YamlScalarType.BOOLEAN;
 			valueString = value.toString();
+			this.value = value;
+		} else if (value instanceof Date) {
+			type = YamlScalarType.STRING;
+			valueString = DateUtilities.formatDate(DateUtilities.ISO_8601_DATETIME_FORMAT, (Date) value);
+			this.value = value;
+		} else if (value instanceof LocalDate) {
+			type = YamlScalarType.STRING;
+			valueString = DateUtilities.formatDate(DateUtilities.ISO_8601_DATE_FORMAT_NO_TIMEZONE, (LocalDate) value);
+			this.value = value;
+		} else if (value instanceof LocalDateTime) {
+			type = YamlScalarType.STRING;
+			if (((LocalDateTime) value).getNano() > 0) {
+				valueString = DateUtilities.formatDate(DateUtilities.ISO_8601_DATETIME_WITH_NANOS_FORMAT_NO_TIMEZONE, (LocalDateTime)value);
+			} else {
+				valueString = DateUtilities.formatDate(DateUtilities.ISO_8601_DATETIME_FORMAT_NO_TIMEZONE, (LocalDateTime)value);
+			}
+			this.value = value;
+		} else if (value instanceof ZonedDateTime) {
+			type = YamlScalarType.STRING;
+			if (((ZonedDateTime) value).getNano() > 0) {
+				valueString = DateUtilities.formatDate(DateUtilities.ISO_8601_DATETIME_WITH_NANOS_FORMAT, (ZonedDateTime) value);
+			} else {
+				valueString = DateUtilities.formatDate(DateUtilities.ISO_8601_DATETIME_FORMAT, (ZonedDateTime) value);
+			}
 			this.value = value;
 		} else {
 			throw new RuntimeException("Unsupported type of value object for Yaml scalar: '" + value.getClass().getSimpleName() + "'");
